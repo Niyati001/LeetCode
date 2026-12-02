@@ -11,16 +11,14 @@
  */
 class Solution {
 public:
-    bool check(TreeNode* root, long long low, long long high){
-        if(root== NULL) return true;
+    bool check(TreeNode* root, long long mini, long long maxi) {
+        if(root== NULL)
+            return true;
 
-        if(root-> val<= low || root-> val>= high)
+        if(root->val<= mini || root->val>= maxi)
             return false;
-        
-        bool left= check(root-> left, low, root-> val);
-        bool right= check(root-> right, root-> val, high);
 
-    return left && right;
+        return check(root->left, mini, root->val) && check(root->right, root->val, maxi);
     }
 
     bool isValidBST(TreeNode* root) {
