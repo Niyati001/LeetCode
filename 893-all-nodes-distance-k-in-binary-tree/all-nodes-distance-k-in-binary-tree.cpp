@@ -1,4 +1,3 @@
-
 /**
  * Definition for a binary tree node.
  * struct TreeNode {
@@ -13,17 +12,17 @@ class Solution {
 public:
     unordered_map<TreeNode*, TreeNode*> parent;
 
-    void buildParent(TreeNode* node, TreeNode* par) {
-        if (!node) return;
+    void buildParent(TreeNode* root, TreeNode* par){
+        if(root== NULL) return;
 
-        parent[node] = par;
+        parent[root]= par;
 
-        buildParent(node->left, node);
-        buildParent(node->right, node);
+        buildParent(root->left, root);
+        buildParent(root->right, root);
     }
 
     vector<int> distanceK(TreeNode* root, TreeNode* target, int k) {
-        buildParent(root, nullptr);
+        buildParent(root, NULL);
 
         queue<TreeNode*> q;
         unordered_set<TreeNode*> visited;
@@ -31,43 +30,45 @@ public:
         q.push(target);
         visited.insert(target);
 
-        int distance = 0;
+        int dist= 0;
 
-        while (!q.empty()) {
-            int sz = q.size();
+        while(!q.empty()){
+            int size= q.size();
 
-            if (distance == k) {
-                vector<int> ans;
-
-                while (!q.empty()) {
-                    ans.push_back(q.front()->val);
-                    q.pop();
-                }
-
-                return ans;
+            if(dist== k){
+                break;
             }
 
-            while (sz--) {
+            for(int i= 0; i< size; i++){
                 TreeNode* node = q.front();
                 q.pop();
 
-                vector<TreeNode*> neighbors = {
-                    node->left,
-                    node->right,
-                    parent[node]
-                };
+                if(node->left && !visited.count(node->left)){
+                    q.push(node->left);
+                    visited.insert(node->left);
+                }
 
-                for (TreeNode* next : neighbors) {
-                    if (next && !visited.count(next)) {
-                        visited.insert(next);
-                        q.push(next);
-                    }
+                if(node->right && !visited.count(node->right)){
+                    q.push(node->right);
+                    visited.insert(node->right);
+                }
+
+                if(parent[node] && !visited.count(parent[node])){
+                    q.push(parent[node]);
+                    visited.insert(parent[node]);
                 }
             }
 
-            distance++;
+            dist++;
         }
 
-        return {};
+        vector<int> ans;
+
+        while(!q.empty()){
+            ans.push_back(q.front()->val);
+            q.pop();
+        }
+
+        return ans;
     }
 };
