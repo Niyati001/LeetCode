@@ -1,32 +1,46 @@
 class Solution {
 public:
-    bool possible(vector<int>& nums, int k, long long limit){
-        int subarrays=1;
-        long long sum=0;
+    bool isPossible(vector<int>& nums, int k, int mid) {
+        int count = 1;
+        long long sum = 0;
 
-        for(int x: nums){
-            if(sum+x<= limit)
-                sum+= x;
-            else{
-                subarrays++;
-                sum=x;
+        for (int i = 0; i < nums.size(); i++) {
+
+            if (sum + nums[i] <= mid) {
+                sum += nums[i];
+            }
+            else {
+                count++;
+                sum = nums[i];
             }
         }
-        return subarrays<= k;
+
+        return count <= k;
     }
 
     int splitArray(vector<int>& nums, int k) {
-        long long low= *max_element(nums.begin(), nums.end());
-        long long high= accumulate(nums.begin(), nums.end(), 0LL);
 
-        while(low< high){
-            long long mid= low+ (high- low)/2;
+        int low = *max_element(nums.begin(), nums.end());
 
-            if(possible(nums, k, mid))
-                high= mid;
-            else
-                low= mid+1;
+        int high = accumulate(nums.begin(), nums.end(), 0);
+
+        int ans = high;
+
+        while (low <= high) {
+
+            int mid = low + (high - low) / 2;
+
+            if (isPossible(nums, k, mid)) {
+
+                ans = mid;      
+                high = mid - 1;
+            }
+            else {
+
+                low = mid + 1;   
+            }
         }
-        return low;
+
+        return ans;
     }
 };
